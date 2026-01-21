@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Sam!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* === Body & Background === */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Playfair Display', serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e, #6a0dad);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px;
+    background-attachment: fixed;
+}
+
+/* === Particle Canvas === */
+#particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* === Header === */
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+    z-index: 2;
+    position: relative;
+    perspective: 1000px;
+}
+.header .envelope {
+    transform-style: preserve-3d;
+    animation: envelopeOpen 3s ease-out forwards;
+}
+.header h1 {
+    font-size: 4rem;
+    font-weight: 700;
+    text-shadow: 0 0 30px rgba(255,255,255,0.9), 0 0 60px rgba(255,215,0,0.7), 0 0 100px rgba(138,43,226,0.5);
+    margin: 0;
+    transform: rotateX(90deg);
+    animation: flipIn 2s ease-out 1s forwards;
+}
+.header .subheading {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    margin: 10px 0;
+    opacity: 0;
+    animation: fadeGlow 3s ease-in-out 2s forwards;
+}
+.header .date, .header .location {
+    font-size: 1.2rem;
+    margin: 5px 0;
+    opacity: 0;
+    animation: fadeGlow 3.5s ease-in-out 2.5s forwards;
+}
+
+/* Animations */
+@keyframes envelopeOpen {0%{transform:rotateX(0deg);}50%{transform:rotateX(15deg);}100%{transform:rotateX(0deg);}}
+@keyframes flipIn {0%{transform:rotateX(90deg);opacity:0;}50%{transform:rotateX(90deg);opacity:0.5;}100%{transform:rotateX(0deg);opacity:1;}}
+@keyframes fadeGlow {from{opacity:0;transform:translateY(20px);text-shadow:none;}to{opacity:1;transform:translateY(0);text-shadow:0 0 15px rgba(255,215,0,0.6);}}
+
+.letter {
+    max-width: 800px;
+    width: 90%;
+    text-align: center;
+    z-index: 2;
+    position: relative;
+    line-height: 2;
+    font-size: 1.4rem;
+    margin-bottom: 60px;
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    box-shadow: 0 0 50px rgba(138,43,226,0.3);
+}
+.letter p {
+    margin: 40px 0;
+    opacity: 0;
+    transition: opacity 1.5s ease, text-shadow 0.5s ease;
+}
+.letter p.show {opacity:1;text-shadow:0 0 10px rgba(255,255,255,0.5);}
+.cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background: #fff;
+    animation: blink 1s infinite;
+    margin-left: 2px;
+}
+@keyframes blink {0%,50%{opacity:1;}51%,100%{opacity:0;}}
+
+.highlight {
+    font-weight: bold;
+    text-shadow:0 0 15px rgba(255,215,0,0.8),0 0 30px rgba(255,215,0,0.5);
+    transition:text-shadow 0.3s ease,transform 0.3s ease;
+    position: relative;
+}
+.highlight:hover {text-shadow:0 0 25px rgba(255,215,0,1),0 0 50px rgba(255,215,0,0.8); transform:scale(1.05);}
+
+.footer {
+    text-align:center;
+    z-index:2;
+    position:relative;
+    border-top:3px solid rgba(255,215,0,0.5);
+    padding-top:20px;
+}
+.footer h2 {
+    font-size:3rem;
+    text-shadow:0 0 20px rgba(255,255,255,0.8),0 0 40px rgba(255,215,0,0.6);
+    margin:0;
+    animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse {0%,100%{text-shadow:0 0 20px rgba(255,255,255,0.8),0 0 40px rgba(255,215,0,0.6);}50%{text-shadow:0 0 30px rgba(255,255,255,1),0 0 60px rgba(255,215,0,0.8);}}
+
+@media (max-width:768px){
+    .header h1{font-size:2.5rem;}
+    .header .subheading{font-size:1.8rem;}
+    .letter{font-size:1.1rem;padding:15px;}
+    .footer h2{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<header class="header">
+    <div class="envelope">
+        <h1>🎉 HAPPY BIRTHDAY SAM 🎉</h1>
+        <p class="subheading">To my best friend</p>
+        <p class="date">12 January 2026</p>
+        <p class="location">Nepal</p>
+    </div>
+</header>
+
+<main class="letter">
+    <p id="text1"></p>
+    <p id="text2"></p>
+    <p id="text3"></p>
+</main>
+
+<footer class="footer">
+    <h2>HAPPY BIRTHDAY</h2>
+</footer>
+
+<script>
+// === Particles ===
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+for(let i=0;i<100;i++){
+    particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*3,size:Math.random()*4+1,color:`hsl(${Math.random()*60+240},80%,70%)`,trail:[]});
+}
+function animateParticles(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+        p.trail.push({x:p.x,y:p.y});
+        if(p.trail.length>10)p.trail.shift();
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>canvas.width)p.vx*=-1;
+        if(p.y<0||p.y>canvas.height)p.vy*=-1;
+        p.trail.forEach((pt,i)=>{
+            ctx.fillStyle=p.color.replace('70%',`${70-i*5}%`);
+            ctx.fillRect(pt.x,pt.y,p.size*(1-i/10),p.size*(1-i/10));
+        });
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// === Typing Effect ===
+const texts = [
+"Dear Sam, Remember the first time we met? Someone tried to feed you an egg, you said no, and then… you cried. That moment was hilarious, and that’s when we became best friends.",
+"Over the past 5–6 years, we’ve shared laughs, crazy moments, and memories I’ll never forget. You’ve been my rock through it all.",
+"This website is my gift to you ❤️ If you like it: thank you. If not: sorry 😅 but I meant every bit. Happy Birthday, Sam 🎉"
+];
+const elements = [document.getElementById('text1'),document.getElementById('text2'),document.getElementById('text3')];
+const pauseChars = [',','.','!','?'];
+const typingSpeed = 25;
+
+function typeText(element,text,callback){
+    element.innerHTML='';
+    const cursor=document.createElement('span');cursor.className='cursor';element.appendChild(cursor);
+    let i=0;
+    function addChar(){
+        if(i<text.length){
+            element.insertBefore(document.createTextNode(text[i]),cursor);
+            let delay=typingSpeed;
+            if(pauseChars.includes(text[i])) delay+=500;
+            i++;setTimeout(addChar,delay);
+        } else {
+            element.removeChild(cursor);
+            element.classList.add('show');
+            if(callback) callback();
+        }
+    }
+    addChar();
+}
+
+// Start typing sequentially with highlight
+setTimeout(()=>{
+    typeText(elements[0],texts[0],()=>{
+        setTimeout(()=>{
+            typeText(elements[1],texts[1],()=>{
+                elements[1].innerHTML=elements[1].innerHTML.replace('5–6 years',"<span class='highlight'>5–6 years</span>");
+                setTimeout(()=>{typeText(elements[2],texts[2])},500);
+            });
+        },500);
+    });
+},1000);
+</script>
+
+</body>
+</html>

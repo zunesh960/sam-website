@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Gift for Sam</title>
+    <style>
+        /* Dark cinematic background with gradient */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #000000, #001122);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Centered container */
+        .container {
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        /* Big title text */
+        .title {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Subtext */
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        /* Countdown display */
+        .countdown {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        /* Open button */
+        .open-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .open-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Shake animation for button when clicked early */
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Warning text */
+        .warning {
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .warning.show {
+            opacity: 1;
+        }
+
+        /* Full-screen animation overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            z-index: 10;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Countdown numbers in overlay */
+        .countdown-number {
+            font-size: 5rem;
+            color: #4ecdc4;
+            text-shadow: 0 0 30px #4ecdc4;
+            animation: zoomGlow 1s ease-in-out;
+        }
+
+        @keyframes zoomGlow {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Birthday message */
+        .birthday-msg {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        .birthday-sub {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+
+        /* Final open button */
+        .final-open-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .final-open-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Canvas for confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .countdown { font-size: 1.5rem; }
+            .open-btn { font-size: 1.2rem; padding: 12px 25px; }
+            .countdown-number { font-size: 3rem; }
+            .birthday-msg { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">A Special Gift for Sam 🎁</h1>
+        <p class="subtitle">This cannot be opened yet.</p>
+        <div class="countdown" id="countdown">00 : 00 : 00 : 00</div>
+        <button class="open-btn" id="openBtn">OPEN</button>
+        <p class="warning" id="warning"></p>
+    </div>
+
+    <!-- Full-screen animation overlay -->
+    <div class="overlay" id="overlay">
+        <div id="countdownAnimation"></div>
+        <div id="birthdayMessage" style="display: none;">
+            <h1 class="birthday-msg">🎉 HAPPY BIRTHDAY SAM 🎉</h1>
+            <p class="birthday-sub">This moment was worth the wait.</p>
+            <button class="final-open-btn" id="finalOpenBtn">OPEN 🎁</button>
+        </div>
+    </div>
+
+    <!-- Canvas for confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // Configurable countdown target date (change this to set the date/time)
+        const targetDate = new Date('2026-01-26T00:00:00');
+
+        // Elements
+        const countdownEl = document.getElementById('countdown');
+        const openBtn = document.getElementById('openBtn');
+        const warningEl = document.getElementById('warning');
+        const overlay = document.getElementById('overlay');
+        const countdownAnimation = document.getElementById('countdownAnimation');
+        const birthdayMessage = document.getElementById('birthdayMessage');
+        const finalOpenBtn = document.getElementById('finalOpenBtn');
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Confetti particles array
+        let particles = [];
+
+        // Function to create confetti particles
+        function createConfetti() {
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: Math.random() * 5 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    size: Math.random() * 5 + 2
+                });
+            }
+        }
+
+        // Function to update and draw confetti
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1; // Gravity
+                if (p.y > canvas.height) p.y = 0; // Reset to top
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            requestAnimationFrame(updateConfetti);
+        }
+
+        // Function to update countdown display
+        function updateCountdown() {
+            const now = new Date();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                countdownEl.textContent = '00 : 00 : 00 : 00';
+                // Trigger the end animation
+                startEndAnimation();
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            countdownEl.textContent = `${days.toString().padStart(2, '0')} : ${hours.toString().padStart(2, '0')} : ${minutes.toString().padStart(2, '0')} : ${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Function to start the end animation
+        function startEndAnimation() {
+            overlay.classList.add('show');
+            let count = 3;
+            const interval = setInterval(() => {
+                countdownAnimation.innerHTML = `<div class="countdown-number">${count}</div>`;
+                count--;
+                if (count < 0) {
+                    clearInterval(interval);
+                    countdownAnimation.style.display = 'none';
+                    birthdayMessage.style.display = 'block';
+                    createConfetti();
+                    updateConfetti();
+                }
+            }, 1000);
+        }
+
+        // Button click handler before countdown ends
+        openBtn.addEventListener('click', () => {
+            const now = new Date();
+            if (targetDate > now) {
+                warningEl.textContent = '⏳ Wait until the countdown is over…';
+                warningEl.classList.add('show');
+                openBtn.classList.add('shake');
+                setTimeout(() => {
+                    warningEl.classList.remove('show');
+                    openBtn.classList.remove('shake');
+                }, 3000);
+            }
+        });
+
+        // Final open button click handler
+   
+            finalOpenBtn.addEventListener('click', () => {
+    window.location.href = 'surprise.html';
+});
+
+        // Start countdown update every second
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+    </script>
+</body>
+</html>
